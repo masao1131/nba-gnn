@@ -111,7 +111,7 @@ def init_model_from_pretrained(model, pretrained_dir, freeze_pretrained=False):
     ckpt_file = get_final_pretrained_ckpt(osp.join(pretrained_dir, '0', 'ckpt'))
     logging.info(f"[*] Loading from pretrained model: {ckpt_file}")
 
-    ckpt = torch.load(ckpt_file)
+    ckpt = torch.load(ckpt_file, weights_only=False)
     pretrained_dict = ckpt['model_state']
     model_dict = model.state_dict()
 

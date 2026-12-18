@@ -7,11 +7,10 @@ import graphgps  # noqa, register custom modules
 
 from torch_geometric.graphgym.cmd_args import parse_args
 from torch_geometric.graphgym.config import (cfg, dump_cfg,
-                                             set_agg_dir, set_cfg, load_cfg,
-                                             makedirs_rm_exist)
+                                             set_cfg, load_cfg)
 from torch_geometric.graphgym.loader import create_loader
 from torch_geometric.graphgym.logger import set_printing
-from torch_geometric.graphgym.optimizer import create_optimizer, \
+from torch_geometric.graphgym.optim import create_optimizer, \
     create_scheduler, OptimizerConfig, SchedulerConfig
 from torch_geometric.graphgym.model_builder import create_model
 from torch_geometric.graphgym.train import train
@@ -26,6 +25,18 @@ from graphgps.finetuning import load_pretrained_model_cfg, \
 from graphgps.logger import create_logger
 
 from tqdm import tqdm
+
+
+def makedirs_rm_exist(dir_path):
+    """Create a directory, removing it first if it already exists.
+
+    Local replacement for the helper removed from
+    torch_geometric.graphgym.config in newer PyG versions.
+    """
+    import shutil
+    if os.path.exists(dir_path):
+        shutil.rmtree(dir_path)
+    os.makedirs(dir_path)
 
 
 def new_optimizer_config(cfg):
@@ -155,6 +166,7 @@ if __name__ == '__main__':
             
         loggers = create_logger()
         model = create_model()
+        model.to(torch.device(cfg.device))
             
         if cfg.train.finetune:
             model = init_model_from_pretrained(model, cfg.train.finetune,

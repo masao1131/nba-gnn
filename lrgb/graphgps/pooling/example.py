@@ -1,4 +1,4 @@
-from torch_scatter import scatter
+from graphgps.scatter_compat import scatter
 from torch_geometric.graphgym.register import register_pooling
 
 

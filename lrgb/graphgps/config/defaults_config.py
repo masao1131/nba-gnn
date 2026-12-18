@@ -1,3 +1,5 @@
+import torch
+
 from torch_geometric.graphgym.register import register_config
 
 
@@ -30,6 +32,16 @@ def extended_cfg(cfg):
 
     # Additional name tag used in `run_dir` and `wandb_name` auto generation.
     cfg.name_tag = ""
+
+    # Device string used by the custom training pipeline. Removed from
+    # core GraphGym in newer PyG versions (replaced by `accelerator`),
+    # so it is registered here instead.
+    cfg.device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
+
+    # Training mode ('standard' GraphGym loop or a registered custom
+    # training function). Removed from core GraphGym in newer PyG
+    # versions, so it is registered here instead.
+    cfg.train.mode = 'custom'
 
     # Directory path to a saved experiment, if set, take the model from there
     # and fine-tune it on a new dataset.

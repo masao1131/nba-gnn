@@ -11,7 +11,7 @@ from graphgps.layer.mlp_layer import MLPLayer
 from graphgps.layer.gcn_layer import GCNConvLayer
 from graphgps.layer.lgnn_layer import graph2linegraph, linegraph2graph, lg2graphNode, pcqmPostProcess
 
-from torch_scatter import scatter
+from graphgps.scatter_compat import scatter
 from torch_geometric.nn import JumpingKnowledge
 
 class CustomGNN(torch.nn.Module):

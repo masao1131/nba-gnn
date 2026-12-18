@@ -2,7 +2,7 @@ import logging
 
 import torch
 from torch_geometric.utils import remove_self_loops
-from torch_scatter import scatter
+from graphgps.scatter_compat import scatter
 
 from yacs.config import CfgNode
 from torch_geometric.graphgym.config import cfg

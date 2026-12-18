@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.utils.num_nodes import maybe_num_nodes
-from torch_scatter import scatter, scatter_max, scatter_add
+from graphgps.scatter_compat import scatter, scatter_max, scatter_add
 
 from graphgps.utils import negate_edge_index
 

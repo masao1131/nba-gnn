@@ -2,7 +2,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch_scatter import scatter
+from graphgps.scatter_compat import scatter
 
 from graphgps.utils import negate_edge_index
 

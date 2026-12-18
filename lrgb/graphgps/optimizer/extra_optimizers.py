@@ -3,7 +3,7 @@ import math
 import torch.optim as optim
 from torch.optim import Optimizer
 from torch_geometric.graphgym import cfg
-from torch_geometric.graphgym.optimizer import OptimizerConfig, SchedulerConfig
+from torch_geometric.graphgym.optim import OptimizerConfig, SchedulerConfig
 from torch_geometric.graphgym.register import (register_optimizer,
                                                register_scheduler)
 
@@ -11,28 +11,22 @@ from torch_geometric.graphgym.register import (register_optimizer,
 
 
 
-def optimizer_adagrad(params, optimizer_config: OptimizerConfig):
-    if optimizer_config.optimizer == 'adagrad':
-        optimizer = optim.Adagrad(params, lr=optimizer_config.base_lr,
-                                  weight_decay=optimizer_config.weight_decay)
-        return optimizer
+def optimizer_adagrad(params, base_lr, weight_decay):
+    return optim.Adagrad(params, lr=base_lr, weight_decay=weight_decay)
 
 
 register_optimizer('adagrad', optimizer_adagrad)
 
 
-def optimizer_adamW(params, optimizer_config: OptimizerConfig):
-    if optimizer_config.optimizer == 'adamW':
-        optimizer = optim.AdamW(params, lr=optimizer_config.base_lr,
-                                weight_decay=optimizer_config.weight_decay)
-        return optimizer
+def optimizer_adamW(params, base_lr, weight_decay):
+    return optim.AdamW(params, lr=base_lr, weight_decay=weight_decay)
 
 
 register_optimizer('adamW', optimizer_adamW)
 
 
-def scheduler_reduce_on_plateau(optimizer, scheduler_config: SchedulerConfig):
-    if scheduler_config.scheduler == 'reduce_on_plateau':
+def scheduler_reduce_on_plateau(optimizer):
+    if True:
         if cfg.train.mode == 'standard':
             raise ValueError("ReduceLROnPlateau scheduler is not supported "
                              "by 'standard' graphgym training mode pipeline; "
@@ -52,8 +46,7 @@ def scheduler_reduce_on_plateau(optimizer, scheduler_config: SchedulerConfig):
             mode=metric_mode,
             factor=cfg.optim.reduce_factor,
             patience=cfg.optim.schedule_patience,
-            min_lr=cfg.optim.min_lr,
-            verbose=True
+            min_lr=cfg.optim.min_lr
         )
         if not hasattr(scheduler, 'get_last_lr'):
             # ReduceLROnPlateau doesn't have `get_last_lr` method as of current
@@ -73,24 +66,26 @@ def scheduler_reduce_on_plateau(optimizer, scheduler_config: SchedulerConfig):
 register_scheduler('reduce_on_plateau', scheduler_reduce_on_plateau)
 
 
-def scheduler_with_warmup(optimizer, scheduler_config: SchedulerConfig):
-    scheduler = None
-    if scheduler_config.scheduler == 'linear_with_warmup':
-        scheduler = get_linear_schedule_with_warmup(
-            optimizer=optimizer,
-            num_warmup_steps=cfg.optim.num_warmup_epochs,
-            num_training_steps=scheduler_config.max_epoch
-        )
-    elif scheduler_config.scheduler == 'cosine_with_warmup':
-        scheduler = get_cosine_schedule_with_warmup(
-            optimizer=optimizer,
-            num_warmup_steps=cfg.optim.num_warmup_epochs,
-            num_training_steps=scheduler_config.max_epoch
-        )
-    if scheduler is not None:
-        return scheduler
+def scheduler_linear_with_warmup(optimizer, max_epoch):
+    return get_linear_schedule_with_warmup(
+        optimizer=optimizer,
+        num_warmup_steps=cfg.optim.num_warmup_epochs,
+        num_training_steps=max_epoch
+    )
 
-register_scheduler('scheduler_with_warmup', scheduler_with_warmup)
+
+register_scheduler('linear_with_warmup', scheduler_linear_with_warmup)
+
+
+def scheduler_cosine_with_warmup(optimizer, max_epoch):
+    return get_cosine_schedule_with_warmup(
+        optimizer=optimizer,
+        num_warmup_steps=cfg.optim.num_warmup_epochs,
+        num_training_steps=max_epoch
+    )
+
+
+register_scheduler('cosine_with_warmup', scheduler_cosine_with_warmup)
 
 
 def get_linear_schedule_with_warmup(optimizer, num_warmup_steps,

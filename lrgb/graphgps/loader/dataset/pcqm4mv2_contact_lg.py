@@ -336,7 +336,7 @@ class PygPCQM4Mv2ContactDataset_LG(InMemoryDataset):
 
         super().__init__(self.folder, transform, pre_transform)
         super().__init__(self.folder)
-        self.data, self.slices = torch.load(self.processed_paths[0])
+        self.data, self.slices = torch.load(self.processed_paths[0], weights_only=False)
 
     @property
     def raw_file_names(self):
@@ -542,7 +542,7 @@ class PygPCQM4Mv2ContactDataset_LG(InMemoryDataset):
         """
         split_file = osp.join(self.root,
                               f"{name.replace('-', '_')}_split_dict.pt")
-        split_dict = replace_numpy_with_torchtensor(torch.load(split_file))
+        split_dict = replace_numpy_with_torchtensor(torch.load(split_file, weights_only=False))
         return split_dict
 
 
