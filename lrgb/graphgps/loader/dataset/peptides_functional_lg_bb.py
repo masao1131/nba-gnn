@@ -12,6 +12,10 @@ from torch_geometric.data import Data, download_url
 from torch_geometric.data import InMemoryDataset
 from tqdm import tqdm
 
+from graphgps.loader.dataset.graph2linegraph import graph2LineGraph
+from graphgps.transform.posenc_stats import compute_posenc_stats
+from torch_geometric.graphgym.config import cfg
+
 
 class PeptidesFunctional_LG_BB_Dataset(InMemoryDataset):
     def __init__(self, root='datasets', smiles2graph=smiles2graph,
@@ -55,7 +59,7 @@ class PeptidesFunctional_LG_BB_Dataset(InMemoryDataset):
                 shutil.rmtree(self.folder)
 
         super().__init__(self.folder, transform, pre_transform)
-        self.data, self.slices = torch.load(self.processed_paths[0])
+        self.data, self.slices = torch.load(self.processed_paths[0], weights_only=False)
 
     @property
     def raw_file_names(self):
@@ -103,13 +107,28 @@ class PeptidesFunctional_LG_BB_Dataset(InMemoryDataset):
             assert (len(graph['edge_feat']) == graph['edge_index'].shape[1])
             assert (len(graph['node_feat']) == graph['num_nodes'])
 
-            data.__num_nodes__ = int(graph['num_nodes'])
-            data.edge_index = torch.from_numpy(graph['edge_index']).to(
+            edge_index = torch.from_numpy(graph['edge_index']).to(
                 torch.int64)
-            data.edge_attr = torch.from_numpy(graph['edge_feat']).to(
+            edge_attr = torch.from_numpy(graph['edge_feat']).to(
                 torch.int64)
-            data.x = torch.from_numpy(graph['node_feat']).to(torch.int64)
+            x = torch.from_numpy(graph['node_feat']).to(torch.int64)
+
+            # Convert to the non-backtracking line graph, adding
+            # begrudgingly-backtracking edges at dangling nodes.
+            # NOTE: the upstream version of this file omitted the
+            # conversion entirely, leaving plain molecular graphs
+            # that the line-graph encoders cannot consume.
+            (lg_node_attr, lg_edge_idx_mask, lg_edge_attr,
+             org_graph_size, lg_node_idx) = graph2LineGraph(
+                x, edge_index, edge_attr)
+
+            data.__num_nodes__ = org_graph_size
+            data.edge_index = lg_edge_idx_mask.T
+            data.edge_attr = lg_edge_attr
+            data.x = lg_node_attr
             data.y = torch.Tensor([eval(data_df['labels'].iloc[i])])
+
+            data = compute_posenc_stats(data, ['LapPE'], False, cfg)
 
             data_list.append(data)
 
