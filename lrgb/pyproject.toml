@@ -1,0 +1,35 @@
+[project]
+name = "nba-gnn-lrgb"
+version = "0.1.0"
+description = "Non-backtracking Graph Neural Networks (LRGB experiments), fork with compatibility patches"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "torch==2.12.0+cu132",
+    "torch-geometric==2.8.1",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "scikit-learn==1.10.0",
+    "scipy==1.18.1",
+    "tqdm==4.70.2",
+    "yacs==0.1.8",
+    "einops==0.8.2",
+    "torchmetrics==1.9.0",
+    "performer-pytorch==1.1.4",
+    "ogb==1.3.6",
+    "rdkit==2026.9.3",
+    "wandb==0.31.3",
+    "tensorboardx==2.6.5",
+]
+
+# This is an experiment codebase, not an installable package.
+[tool.uv]
+package = false
+
+# PyTorch CUDA 13.2 wheels come from the PyTorch index, not PyPI.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }

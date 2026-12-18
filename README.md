@@ -25,13 +25,12 @@ Hardware: RTX 4050 Laptop GPU (6 GB), about 1.44 h for 300 epochs.
 
 ## How to run
 
+Dependencies are pinned in `lrgb/pyproject.toml` / `lrgb/uv.lock` (Python 3.14, PyTorch 2.12 cu132, PyG 2.8):
+
 ```powershell
 cd lrgb
-uv venv --python 3.14
-.venv\Scripts\Activate.ps1
-uv pip install torch --index-url https://download.pytorch.org/whl/cu132
-uv pip install torch_geometric numpy pandas scikit-learn scipy tqdm yacs einops torchmetrics performer-pytorch ogb rdkit wandb tensorboardX
-python -u main.py --cfg configs/NBA/best/peptides-func_lg_bb-GCN.yaml wandb.use False num_workers 0
+uv sync
+uv run python -u main.py --cfg configs/NBA/best/peptides-func_lg_bb-GCN.yaml wandb.use False num_workers 0
 ```
 
 ---
